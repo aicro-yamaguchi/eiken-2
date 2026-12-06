@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>英検 動詞トレーナー</title>
+<title>英検 単語トレーナー</title>
 <meta name="description" content="例文の英→日・日→英で動詞を覚える学習アプリ">
 <meta name="theme-color" content="#1b2333">
 <link rel="manifest" href="manifest.webmanifest">
@@ -60,6 +60,16 @@ select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--li
 .note{font-size:12px;color:var(--muted);margin:0}
 .voiceRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .voiceRow select{flex:1;min-width:0}
+
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.chcard{display:flex;flex-direction:column;gap:4px;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;cursor:pointer;min-width:0}
+.chcard[aria-pressed="true"]{border-color:var(--ink);background:var(--card);box-shadow:0 2px 10px rgba(20,30,50,.08)}
+.chcard:disabled{opacity:.45;cursor:default}
+.chno{font-family:var(--mono);font-size:12px;color:var(--red);font-weight:500}
+.chname{font-weight:700;font-size:14px;line-height:1.4}
+.chmeta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.chbar i{display:block;height:100%;background:var(--ok)}
 
 /* quiz */
 .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
@@ -127,97 +137,32 @@ mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:3px;font-w
   </div>
   <header>
     <div>
-      <div class="eyebrow">Chapter 1 · No.0001–0024</div>
-      <h1>単語問題で狙われる動詞</h1>
+      <div class="eyebrow" id="chEyebrow">Chapter 1</div>
+      <h1 id="chTitle">単語問題で狙われる動詞</h1>
     </div>
     <div class="progress">
-      <span>3回クリア <b id="pDone">0</b>/24</span>
+      <span>3回クリア <b id="pDone">0</b>/<span id="pTotal">0</span></span>
       <span>苦手 <b id="pWeak">0</b></span>
     </div>
   </header>
   <main id="app"></main>
 </div>
 
+<script src="data/chapters.js"></script>
+<script src="data/ch1.js"></script>
+<script src="data/ch2.js"></script>
+<script src="data/ch3.js"></script>
+<script src="data/ch4.js"></script>
+<script src="data/ch5.js"></script>
+<script src="data/ch6.js"></script>
+<script src="data/ch7.js"></script>
 <script>
-/* 例文・訳・語源メモはこのアプリ用に新しく作成したもの */
-const WORDS=[
- {n:1,w:"predict",ipa:"pridíkt",m:"予言する・予測する",d:[["prediction","名","予言・予報"]],
-  en:"Experts predict that prices will rise next year.",hl:"predict",ja:"専門家は来年物価が上がると【予測している】。",
-  parts:"pre（前に）＋ dict（言う）",ety:"起こる前に言ってしまう、というのが元の形。dict は「言う」で、dictionary（ことばを集めた本）、dictate（書き取らせる）、contradict（反対のことを言う）も同じ仲間です。"},
- {n:2,w:"concentrate",ipa:"kánsəntrèit",m:"集中する",f:1,d:[["concentration","名","集中"]],
-  en:"I can't concentrate on my homework with the TV on.",hl:"concentrate",ja:"テレビがついていると宿題に【集中】できない。",
-  parts:"con（共に）＋ centr（中心）＋ -ate（動詞）",ety:"散らばっているものを一つの中心に寄せ集めるイメージ。気持ちを一点に寄せるので「集中する」。concentrate on 〜 の形で出ることが多いです。"},
- {n:3,w:"shorten",ipa:"ʃɔ́ːrtn",m:"短くする",d:[["short","形","短い"],["shortly","副","すぐに・手短に"]],
-  en:"The new bridge will shorten the trip to the airport.",hl:"shorten",ja:"新しい橋で空港までの道のりが【短くなる】。",
-  parts:"short（短い）＋ -en（〜にする）",ety:"-en は形容詞を「〜にする」という動詞に変える語尾。widen（広げる）、sharpen（鋭くする）、strengthen（強くする）も同じ作りです。"},
- {n:4,w:"respond",ipa:"rispánd",m:"応答する・反応する",f:1,d:[["response","名","返答・反応"]],
-  en:"She didn't respond to my email.",hl:"respond",ja:"彼女は私のメールに【返事をし】なかった。",
-  parts:"re（返して）＋ spond（約束する・誓う）",ety:"相手のことばに対して、こちらからことばを返すイメージ。respond to 〜「〜に応える」で覚えましょう。correspond（一致する・文通する）も spond の仲間です。"},
- {n:5,w:"imitate",ipa:"ímətèit",m:"まねる",d:[["imitation","名","まね・模造品"]],
-  en:"Young children often imitate their parents.",hl:"imitate",ja:"幼い子どもはよく親の【まねをする】。",
-  parts:"ラテン語 imitari（写しをつくる）",ety:"image（姿・像）と同じ根っこをもつ語で、「相手の姿を写し取る」感覚。名詞の imitation は「本物に似せた物＝模造品」の意味でもよく使われます。"},
- {n:6,w:"lift",ipa:"líft",m:"持ち上げる・高める",f:1,d:[],
-  en:"Can you help me lift this heavy box?",hl:"lift",ja:"この重い箱を【持ち上げる】のを手伝ってくれる？",
-  parts:"古ノルド語 lypta（空中に上げる）",ety:"イギリス英語ではエレベーターのことを lift と言います。物だけでなく、気分を上げる（lift one's spirits）や、禁止を解く（lift a ban）にも使えます。"},
- {n:7,w:"assist",ipa:"əsíst",m:"手伝う",d:[["assistance","名","援助"],["assistant","名","助手"]],
-  en:"The nurse assisted the doctor during the operation.",hl:"assisted",ja:"手術の間、看護師が医師を【補助した】。",
-  parts:"as（＝ad そばに）＋ sist（立つ）",ety:"相手のそばに立って支えるイメージ。sist「立つ」は insist（上に立って言い張る）、resist（立ち向かう）、consist（共に立つ→成り立つ）にも入っています。"},
- {n:8,w:"observe",ipa:"əbzə́ːrv",m:"よく見る・観察する",f:1,d:[["observation","名","観察"],["observer","名","観察者・立会人"]],
-  en:"We observed the stars through a telescope.",hl:"observed",ja:"私たちは望遠鏡で星を【観察した】。",
-  parts:"ob（〜に向かって）＋ serve（見守る・保つ）",ety:"対象に注意を向けたまま見守り続けるイメージ。「（規則や習慣を）守る」という意味もあり、そちらの名詞は observance です。"},
- {n:9,w:"replace",ipa:"ripléis",m:"取り替える・切り替える",f:1,d:[["replacement","名","取り替え・後任"]],
-  en:"We need to replace the old printer with a new one.",hl:"replace",ja:"古いプリンターを新しいものに【取り替える】必要がある。",
-  parts:"re（再び）＋ place（置く）",ety:"同じ場所に別の物を置き直すイメージ。replace A with B「AをBと取り替える」の形が頻出で、Aが外され、Bが残ります。"},
- {n:10,w:"complete",ipa:"kəmplíːt",m:"完成させる／（形）完全な",f:1,d:[["completely","副","すっかり・完全に"]],
-  en:"He completed the puzzle in just an hour.",hl:"completed",ja:"彼はたった1時間でパズルを【完成させた】。",
-  parts:"com（すっかり）＋ plete（満たす）",ety:"すき間なく満たしきるイメージ。動詞「完成させる」と形容詞「完全な」が同じ形です。plenty（たくさん）、supply（補う）も「満たす」の仲間です。"},
- {n:11,w:"blame",ipa:"bléim",m:"責める・〜の責任にする",d:[["blame 人 for 〜","熟","〜のことで人を責める"],["be to blame for 〜","熟","〜の責任がある"]],
-  en:"Don't blame yourself for the accident.",hl:"blame",ja:"その事故のことで自分を【責め】ないで。",
-  parts:"ギリシャ語 blasphemein（悪く言う）",ety:"「悪く言う」が元の意味。for のあとに責める理由がきます。be to blame for 〜「〜の責任がある」という形も試験でねらわれます。"},
- {n:12,w:"account",ipa:"əkáunt",m:"説明する・占める／（名）口座",d:[["account for 〜","熟","〜を説明する・〜の割合を占める"]],
-  en:"Tourism accounts for 30% of the island's income.",hl:"accounts",ja:"観光業が島の収入の30％を【占めている】。",
-  parts:"ac（＝ad 〜へ）＋ count（数える）",ety:"数を数えて報告することから、「説明する」と「帳簿・口座」の意味が生まれました。account for 〜 は「説明する」と「（割合を）占める」の両方を押さえておきましょう。"},
- {n:13,w:"stare",ipa:"stéər",m:"じっと見つめる",d:[["stare at 〜","熟","〜をじっと見る"]],
-  en:"The cat stared at the bird outside the window.",hl:"stared",ja:"猫は窓の外の鳥を【じっと見つめた】。",
-  parts:"古英語 starian（目を見開いて見る）",ety:"目を大きく開いたまま視線を止めるイメージ。look at よりずっと長く強く見ることで、人に対して使うと「じろじろ見る」という失礼なニュアンスにもなります。"},
- {n:14,w:"conflict",ipa:"kənflíkt",m:"衝突する・矛盾する",d:[["conflict","名","争い・衝突・矛盾"]],
-  en:"His story conflicts with the evidence.",hl:"conflicts",ja:"彼の話は証拠と【矛盾している】。",
-  parts:"con（互いに）＋ flict（打つ）",ety:"互いに打ち合う→ぶつかる。意見や話がぶつかれば「矛盾する」です。名詞は CONflict（前にアクセント）、動詞は conFLICT（後ろにアクセント）。"},
- {n:15,w:"postpone",ipa:"poustpóun",m:"延期する",d:[],
-  en:"The game was postponed because of heavy rain.",hl:"postponed",ja:"大雨のため試合は【延期された】。",
-  parts:"post（後に）＋ pone（置く）",ety:"予定を後ろに置き直すイメージ。put off と同じ意味です。pone／pos は「置く」で、position（位置）、component（構成要素）も仲間です。"},
- {n:16,w:"dedicate",ipa:"dédikèit",m:"捧げる",f:1,d:[["dedication","名","献身"],["be dedicated to 〜","熟","〜に打ち込んでいる"]],
-  en:"She dedicated her life to helping people in need.",hl:"dedicated",ja:"彼女は困っている人を助けることに人生を【捧げた】。",
-  parts:"de（すっかり）＋ dic（言う・宣言する）",ety:"「これは〜のためのものだ」と宣言するイメージ。dedicate A to B「AをBに捧げる」。to は前置詞なので、後ろは名詞か動名詞（helping）になります。"},
- {n:17,w:"achieve",ipa:"ətʃíːv",m:"達成する",f:1,d:[["achievement","名","達成・業績"]],
-  en:"He worked hard to achieve his dream.",hl:"achieve",ja:"彼は夢を【かなえる】ために一生懸命努力した。",
-  parts:"古フランス語 a chief（頭・先端に至る）",ety:"chief（頭）と同じ語源で、最後の先端までたどり着くイメージ。achieve a goal（目標を達成する）、achieve success（成功を収める）の組み合わせで覚えましょう。"},
- {n:18,w:"emphasize",ipa:"émfəsàiz",m:"重視する・強調する",f:1,d:[["emphasis","名","強調・重視"]],
-  en:"The teacher emphasized the importance of sleep.",hl:"emphasized",ja:"先生は睡眠の大切さを【強調した】。",
-  parts:"emphasis（強調）＋ -ize（〜する）",ety:"ギリシャ語で「外にはっきり見せること」が元。emphasize the importance of 〜「〜の大切さを強調する」はライティングでもそのまま使えます。"},
- {n:19,w:"fascinate",ipa:"fǽsənèit",m:"魅了する・とりこにする",d:[["fascination","名","魅了・強い興味"],["fascinating","形","魅力的な"]],
-  en:"The story of the old castle fascinated the children.",hl:"fascinated",ja:"古いお城の話は子どもたちを【夢中にさせた】。",
-  parts:"ラテン語 fascinare（魔法をかける）",ety:"魔法にかけたように心を奪うイメージ。人が主語なら be fascinated by 〜「〜に魅了される」、物が主語なら fascinating「魅力的な」を使います。"},
- {n:20,w:"gather",ipa:"gǽðər",m:"集まる・集める",d:[],
-  en:"People gathered in the square to watch the fireworks.",hl:"gathered",ja:"花火を見るために人々が広場に【集まった】。",
-  parts:"together（一緒に）と同じ根っこ",ety:"「一か所にまとめる」が元の意味。人が集まる・物を集めるのほか、gather information（情報を集める）の形でもよく出ます。"},
- {n:21,w:"argue",ipa:"ɑ́ːrgjuː",m:"議論する・口論する",f:1,d:[["argument","名","議論・口論"]],
-  en:"My brothers always argue about small things.",hl:"argue",ja:"兄たちはいつもささいなことで【口げんかをする】。",
-  parts:"ラテン語 arguere（はっきり示す）",ety:"自分の考えをはっきり示し合うことから「議論する・言い争う」。argue with 人「人と言い争う」、argue that 〜「〜だと主張する」の2つの形を押さえましょう。"},
- {n:22,w:"identify",ipa:"aidéntəfài",m:"特定する・〜であると見分ける",f:1,d:[["identify A with B","熟","AをBと同一視する"],["identity","名","身元・自分らしさ"]],
-  en:"The police identified the man from the camera footage.",hl:"identified",ja:"警察は防犯カメラの映像からその男を【特定した】。",
-  parts:"ラテン語 idem（同じ）＋ -fy（〜にする）",ety:"「同じものだと確かめる」→「それが誰・何なのかをはっきりさせる」。ID カードの ID は identification（身元証明）の略です。"},
- {n:23,w:"celebrate",ipa:"séləbrèit",m:"祝う",d:[["celebration","名","お祝い"]],
-  en:"We celebrated our team's victory with a party.",hl:"celebrated",ja:"私たちはパーティーをしてチームの勝利を【祝った】。",
-  parts:"ラテン語 celeber（大勢が集まる・有名な）",ety:"大勢で集まって盛り上げるイメージ。celebrity（有名人）も同じ仲間です。celebrate の後ろはできごと（birthday, victory）。人を祝うときは congratulate 人 on 〜 を使います。"},
- {n:24,w:"launch",ipa:"lɔ́ːntʃ",m:"打ち上げる・開始する",d:[],
-  en:"The company will launch a new smartphone next month.",hl:"launch",ja:"その会社は来月、新しいスマートフォンを【発売する】。",
-  parts:"lance（やり）と同じ根っこ",ety:"やりを勢いよく投げ出すイメージ。ロケットを打ち上げる、新製品を世に出す（発売する）、事業やキャンペーンを開始する、とどれも「勢いよく送り出す」でつながります。"}
-];
+/* 例文・訳・語源メモはこのアプリ用に新しく作成したもの（data/ フォルダ） */
+let CH=CHAPTERS[0], WORDS=CH.words;
 
 /* ---------- state ---------- */
 const KEY="eiken-verbs-ch1-v2";
-let S={checks:{},weak:{},voice:"",rate:.9,dir:"en",range:"all",order:"seq"};
+let S={checks:{},weak:{},voice:"",rate:.9,dir:"en",range:"all",order:"seq",count:"20",ch:1};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -225,9 +170,20 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const pad=n=>String(n).padStart(4,"0");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
+const doneOf=ws=>ws.filter(x=>(S.checks[x.n]||0)>=3).length;
+const weakOf=ws=>ws.filter(x=>S.weak[x.n]).length;
+function setChapter(id){
+  CH=CHAPTERS.find(c=>c.id===id&&c.words.length)||CHAPTERS.find(c=>c.words.length);
+  WORDS=CH.words;S.ch=CH.id;save();
+  const a=WORDS[0].n,b=WORDS[WORDS.length-1].n;
+  $("#chEyebrow").textContent=`Chapter ${CH.id} · No.${pad(a)}–${pad(b)}`;
+  $("#chTitle").textContent=CH.title;
+  updateProgress();
+}
 function updateProgress(){
-  $("#pDone").textContent=WORDS.filter(x=>(S.checks[x.n]||0)>=3).length;
-  $("#pWeak").textContent=WORDS.filter(x=>S.weak[x.n]).length;
+  $("#pDone").textContent=doneOf(WORDS);
+  $("#pTotal").textContent=WORDS.length;
+  $("#pWeak").textContent=weakOf(WORDS);
 }
 
 /* ---------- English voice ---------- */
@@ -260,11 +216,22 @@ function speak(text){
 const seg=(key,opts)=>`<div class="seg" data-key="${key}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join("")}</div>`;
 function poolFor(range){return WORDS.filter(x=>range==="all"||(range==="freq"&&x.f)||(range==="weak"&&S.weak[x.n])||(range==="todo"&&(S.checks[x.n]||0)<3));}
 function renderStart(){
-  const cnt=poolFor(S.range).length;
+  const cnt=Math.min(poolFor(S.range).length,S.count==="all"?1e9:+S.count);
+  const chCards=CHAPTERS.map(c=>{
+    const has=c.words.length>0;
+    const d=doneOf(c.words),pct=has?Math.round(d/c.words.length*100):0;
+    return `<button type="button" class="chcard" data-ch="${c.id}" aria-pressed="${c.id===CH.id}" ${has?"":"disabled"}>
+      <span class="chno">Ch.${c.id}</span>
+      <span class="chname">${esc(c.title)}</span>
+      <span class="chmeta">${has?`${c.words.length}語 · クリア ${d} · 苦手 ${weakOf(c.words)}`:"準備中"}</span>
+      <span class="chbar"><i style="width:${pct}%"></i></span>
+    </button>`;}).join("");
   $("#app").innerHTML=`<div class="panel">
+    <div class="field"><span>チャプター</span><div class="chgrid">${chCards}</div></div>
     <div class="field"><span>出題の向き</span>${seg("dir",[["en","英文 → 日本語訳"],["ja","日本語訳 → 英文"],["mix","両方を交互に"]])}</div>
-    <div class="field"><span>範囲</span>${seg("range",[["all","全24語"],["freq","頻出のみ"],["weak","苦手のみ"],["todo","3回未クリア"]])}</div>
+    <div class="field"><span>範囲</span>${seg("range",[["all",`全${WORDS.length}語`],["freq","頻出のみ"],["weak","苦手のみ"],["todo","3回未クリア"]])}</div>
     <div class="field"><span>順番</span>${seg("order",[["seq","番号順"],["rand","ランダム"]])}</div>
+    <div class="field"><span>1回の問題数</span>${seg("count",[["10","10問"],["20","20問"],["50","50問"],["all","すべて"]])}</div>
     <div class="field"><span>英語の音声</span>
       <div class="voiceRow"><select id="voiceSel" aria-label="英語の音声"></select><button type="button" class="say" id="voiceTest">♪ 試聴</button></div>
       ${seg("rate",[[1,"ふつう"],[.9,"少しゆっくり"],[.75,"ゆっくり"]])}
@@ -282,6 +249,7 @@ function renderStart(){
     renderStart();
   });
   $("#go").onclick=startSession;
+  document.querySelectorAll(".chcard").forEach(b=>b.onclick=()=>{setChapter(+b.dataset.ch);renderStart();});
 }
 
 /* ---------- session ---------- */
@@ -289,12 +257,14 @@ let Q=null;
 function startSession(){
   let items=poolFor(S.range);
   if(S.order==="rand")items=shuffle(items);
+  if(S.count!=="all")items=items.slice(0,+S.count);
   Q={items:items.map((x,i)=>({x,dir:S.dir==="mix"?(i%2?"ja":"en"):S.dir,res:null})),i:0,shown:false,hint:false,ety:false};
   renderQ();
 }
 const enHTML=x=>esc(x.en).replace(esc(x.hl),`<u>${esc(x.hl)}</u>`);
 const jaHTML=x=>esc(x.ja).replace(/【(.+?)】/,"<mark>$1</mark>");
-const hintHTML=x=>esc(x.en).replace(esc(x.hl),`<b style="color:var(--red)">${x.hl[0]}${"_".repeat(x.hl.length-1).split("").join(" ")}</b>`);
+const hintHTML=x=>esc(x.en).replace(esc(x.hl),`<b style="color:var(--red)">${x.hl.split(" ").map(t=>t[0]+" _".repeat(t.length-1)).join("&nbsp;&nbsp;&nbsp;")}</b>`);
+const sayWord=w=>w.replace(/\{[^}]*\}|\[[^\]]*\]|\([^)]*\)|〜|人|(^|\s)-ing\b|\b[AB]\b|（[^）]*）/g," ").replace(/\s+/g," ").trim();
 const derivHTML=x=>x.d.length?`<div class="derivs">${x.d.map(([e,p,j])=>`<div><b>${esc(e)}</b><span class="pos">${p}</span><span class="ja">${esc(j)}</span></div>`).join("")}</div>`:"";
 const checksHTML=n=>`<span class="checks" aria-label="クリア ${Math.min(S.checks[n]||0,3)}/3">${[0,1,2].map(i=>`<i class="${i<(S.checks[n]||0)?"on":""}"></i>`).join("")}</span>`;
 
@@ -312,8 +282,8 @@ function renderQ(){
           :`<div class="sentence" style="font-size:20px"><div class="txt en">${enHTML(x)}</div><button class="say" data-say="sent">♪ 発音</button></div>`}
     </div>
     <div class="wordbox">
-      <div class="whead"><span class="word">${x.w}</span><span class="ipa">[${x.ipa}]</span>${x.f?'<span class="freq">頻出</span>':""}<button class="say" data-say="word">♪</button></div>
-      <div class="meaning"><span class="pos">動</span>${esc(x.m)}</div>
+      <div class="whead"><span class="word">${x.w}</span>${x.ipa?`<span class="ipa">[${x.ipa}]</span>`:""}${x.f?'<span class="freq">頻出</span>':""}<button class="say" data-say="word">♪</button></div>
+      <div class="meaning">${(x.p??CH.pos)?`<span class="pos">${x.p??CH.pos}</span>`:""}${esc(x.m)}</div>
       ${derivHTML(x)}
     </div>`:"";
   const btns=Q.shown
@@ -337,7 +307,7 @@ function renderQ(){
 }
 function bindQ(it){
   const x=it.x;
-  document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say==="word"?x.w:x.en));
+  document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say==="word"?sayWord(x.w):x.en));
   $("#quit").onclick=()=>{Q=null;renderStart();};
   if(!Q.shown){
     $("#show").onclick=reveal;
@@ -389,7 +359,7 @@ document.addEventListener("keydown",e=>{
   }
 });
 
-updateProgress();renderStart();
+setChapter(S.ch||1);renderStart();
 
 /* PWA: offline cache + install button */
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
